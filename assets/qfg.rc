@@ -1,0 +1,32 @@
+#include <winver.h>
+
+IDI_QFG_ICON ICON "qfg.ico"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 0,3,0,0
+ PRODUCTVERSION 0,3,0,0
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName",      "QFG Project\0"
+            VALUE "FileDescription",  "QFG — Frame Generation\0"
+            VALUE "FileVersion",      "0.3.0.0\0"
+            VALUE "InternalName",     "QFG\0"
+            VALUE "LegalCopyright",   "Copyright (C) 2026 QFG Project\0"
+            VALUE "OriginalFilename", "QFG.exe\0"
+            VALUE "ProductName",      "QFG — Frame Generation\0"
+            VALUE "ProductVersion",   "0.3.0.0\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
