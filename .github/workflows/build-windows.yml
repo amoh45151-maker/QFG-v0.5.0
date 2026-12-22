@@ -1,0 +1,65 @@
+name: Build QFG Windows Validation Candidate (x64)
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build-windows-x64:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC x64 Developer Environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Verify Ninja and CMake
+        shell: pwsh
+        run: |
+          cmake --version
+          if (-not (Get-Command ninja -ErrorAction SilentlyContinue)) {
+            choco install ninja -y --no-progress
+          }
+          ninja --version
+
+      - name: Configure CMake (Ninja + MSVC x64 Release)
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DQFG_BUILD_UI=ON -DQFG_BUILD_TESTS=ON
+
+      - name: Build QFG.exe and qfg_tests.exe
+        run: |
+          cmake --build build --parallel
+
+      - name: Run Automated Test Suite (62 Unit, Pacing, Governor, Benchmark, Visual & Concurrency Tests)
+        run: |
+          .\build\qfg_tests.exe
+
+      - name: Stage Internal Windows Validation Build (Not Public Release)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path releases | Out-Null
+          Copy-Item -Force build\QFG.exe releases\QFG.exe
+          Copy-Item -Force build\qfg_tests.exe releases\qfg_tests.exe
+          Copy-Item -Recurse -Force shaders releases\shaders
+          Get-Item releases\QFG.exe
+          Get-Item releases\qfg_tests.exe
+          Get-ChildItem releases\shaders\*.hlsl
+
+      - name: Upload Internal Windows Validation Artifact (RX 7700 XT Test Candidate)
+        uses: actions/upload-artifact@v4
+        with:
+          name: QFG-Windows-Validation-Candidate-x64
+          path: |
+            releases/QFG.exe
+            releases/qfg_tests.exe
+            releases/shaders/*.hlsl
+            docs/RX7700XT_VALIDATION_GUIDE.md
+            TEST_RESULTS.md
+            KNOWN_ISSUES.md
